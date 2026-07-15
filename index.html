@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VG Wealth — Multi Family Office Independente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: { 900: '#1c2430', 800: '#2d3748', 700: '#3b4658', 600: '#4a5772' },
+          paper: { 100: '#f2efe6', 200: '#e4ded0', 300: '#d3cbb6' },
+          verified: { DEFAULT: '#a8462f', dim: '#8a3a27', light: '#c15c3f' },
+        },
+        fontFamily: {
+          display: ['Fraunces', 'serif'],
+          body: ['"IBM Plex Sans"', 'sans-serif'],
+          mono: ['"IBM Plex Mono"', 'monospace'],
+        },
+      },
+    },
+  };
+</script>
+<style>
+  :root { color-scheme: dark; }
+  * { -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'IBM Plex Sans', sans-serif; background: #2d3748; }
+
+  .noise {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0.05; mix-blend-mode: overlay;
+  }
+
+  .grain-bg {
+    background-image:
+      radial-gradient(ellipse 80% 60% at 15% 0%, rgba(168,70,47,0.16) 0%, transparent 55%),
+      radial-gradient(ellipse 70% 50% at 100% 100%, rgba(74,87,114,0.35) 0%, transparent 60%),
+      radial-gradient(ellipse 100% 100% at 50% 0%, #37425626 0%, transparent 70%);
+  }
+
+  .rule {
+    height: 1px;
+    background: linear-gradient(90deg, currentColor 0%, transparent 100%);
+    opacity: 0.35;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  /* tick mark reveal — transform + opacity only */
+  .tick-wrap {
+    display: inline-flex;
+    transform: scaleX(0.15) scaleY(0.7);
+    transform-origin: left center;
+    opacity: 0;
+    transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease-out;
+  }
+  .tick-wrap.in-view { transform: scaleX(1) scaleY(1); opacity: 1; }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.in-view { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1.in-view { transition-delay: 0.08s; }
+  .reveal-delay-2.in-view { transition-delay: 0.16s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tick-wrap, .reveal { transition: none !important; opacity: 1 !important; transform: none !important; }
+    .seal-rotate { animation: none !important; }
+  }
+
+  /* beams hero background — intentionally excluded from the reduced-motion rule above */
+  #beamsCanvas { filter: blur(15px); }
+  #beamsPulse {
+    background: rgba(10, 14, 20, 0.06);
+    backdrop-filter: blur(50px);
+    animation: beamsPulse 10s ease-in-out infinite;
+  }
+  @keyframes beamsPulse { 0%, 100% { opacity: 0.05; } 50% { opacity: 0.18; } }
+
+  .seal-rotate { animation: spin 40s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .ledger-row { transition: background-color 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+  .ledger-row:hover { background-color: rgba(255,255,255,0.03); transform: translateX(4px); }
+
+  a, button { transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+  a:active, button:active { transform: scale(0.97); }
+
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-primary:active { transform: translateY(0) scale(0.98); }
+
+  :focus-visible {
+    outline: 2px solid #c15c3f;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .card-elevated {
+    background: #3b4658;
+    box-shadow: 0 20px 40px -18px rgba(0,0,0,0.5), 0 2px 10px -2px rgba(168,70,47,0.12);
+  }
+
+  .card-floating {
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.55), 0 10px 30px -8px rgba(168,70,47,0.18), 0 0 0 1px rgba(255,255,255,0.04);
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+
+  ::selection { background: #a8462f; color: #f2efe6; }
+
+  @media (max-width: 767px) {
+    .mobile-menu { transform: translateY(-8px); opacity: 0; pointer-events: none; }
+    .mobile-menu.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+  }
+</style>
+</head>
+<body class="bg-ink-800 text-paper-100 antialiased">
+
+<!-- ============ NAV ============ -->
+<header class="fixed top-0 inset-x-0 z-50 bg-ink-800/90 backdrop-blur-md border-b border-white/[0.06]">
+  <div class="max-w-6xl mx-auto px-6 md:px-10 h-20 flex items-center justify-between">
+    <a href="#top" class="text-paper-100 shrink-0" aria-label="VG Wealth — início">
+      <svg width="132" height="40" viewBox="0 0 500 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(20, 15)">
+          <path d="M 20 25 L 50 95 L 80 25" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M 50 95 L 75 37 L 95 37 L 95 75 C 95 90, 80 105, 50 105 C 25 105, 10 90, 10 70" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
+          <circle cx="50" cy="62" r="5" fill="currentColor" />
+        </g>
+        <g transform="translate(155, 0)">
+          <text x="0" y="75" font-family="Georgia, 'Times New Roman', Times, serif" font-size="52" font-weight="bold" fill="currentColor" letter-spacing="2">VG</text>
+          <text x="3" y="112" font-family="'IBM Plex Sans', sans-serif" font-size="19" font-weight="300" fill="currentColor" letter-spacing="9.5">WEALTH</text>
+          <line x1="3" y1="88" x2="155" y2="88" stroke="currentColor" stroke-width="1.5" opacity="0.6" />
+        </g>
+      </svg>
+    </a>
+
+    <nav class="hidden md:flex items-center gap-9 eyebrow text-[11px] text-paper-100/70">
+      <a href="#especialidades" class="hover:text-paper-100">Especialidades</a>
+      <a href="#diferencial" class="hover:text-paper-100">Diferencial</a>
+      <a href="#missao" class="hover:text-paper-100">Missão</a>
+      <a href="#contato" class="hover:text-paper-100">Contato</a>
+    </nav>
+
+    <a href="#contato" class="hidden md:inline-flex items-center gap-2 bg-verified hover:bg-verified-dim text-paper-100 text-[13px] font-medium px-5 py-2.5 rounded-sm btn-primary">
+      Falar com Vinicius
+    </a>
+
+    <button id="menuBtn" class="md:hidden text-paper-100 p-2 -mr-2" aria-label="Abrir menu" aria-expanded="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <div id="mobileMenu" class="mobile-menu md:hidden absolute top-20 inset-x-0 bg-ink-900 border-b border-white/[0.06] transition-all duration-300">
+    <nav class="flex flex-col px-6 py-6 gap-5 eyebrow text-[12px] text-paper-100/80">
+      <a href="#especialidades">Especialidades</a>
+      <a href="#diferencial">Diferencial</a>
+      <a href="#missao">Missão</a>
+      <a href="#contato" class="text-verified-light">Contato</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section id="top" class="relative grain-bg pt-40 pb-28 md:pt-52 md:pb-36 px-6 md:px-10 overflow-hidden">
+  <canvas id="beamsCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+  <div id="beamsPulse" class="absolute inset-0 pointer-events-none"></div>
+  <div class="max-w-6xl mx-auto relative z-10">
+    <p class="eyebrow reveal text-[11px] text-verified-light mb-7">Multi Family Office Independente</p>
+
+    <h1 class="reveal font-display text-[13vw] leading-[0.98] md:text-[76px] md:leading-[0.96] font-light tracking-[-0.02em] text-paper-100 max-w-4xl">
+      Todo patrimônio<br>
+      merece ser
+      <span class="inline-flex items-center gap-3 md:gap-5 italic font-normal">
+        conferido
+        <svg class="tick-wrap w-8 h-8 md:w-12 md:h-12 shrink-0" data-tick viewBox="0 0 48 48" fill="none">
+          <path d="M10 25L20 35L39 12" stroke="#c15c3f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>.
+    </h1>
+
+    <p class="reveal reveal-delay-1 font-body text-[17px] md:text-[19px] leading-[1.7] text-paper-100/70 max-w-xl mt-9">
+      Ajudamos pessoas e famílias a construir, proteger e rentabilizar patrimônio por meio de estratégias financeiras inteligentes — com o rigor de quem já auditou os números de outros para saber exatamente onde olhar nos seus.
+    </p>
+
+    <div class="reveal reveal-delay-2 flex flex-col sm:flex-row gap-4 mt-11">
+      <a href="#contato" class="btn-primary inline-flex items-center justify-center bg-verified hover:bg-verified-dim text-paper-100 font-medium text-[15px] px-7 py-3.5 rounded-sm">
+        Falar com Vinicius Grings
+      </a>
+      <a href="#especialidades" class="inline-flex items-center justify-center border border-paper-100/25 hover:border-paper-100/50 text-paper-100 text-[15px] px-7 py-3.5 rounded-sm">
+        Ver especialidades
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VALORES — reconciliation strip ============ -->
+<section class="relative bg-ink-900 px-6 md:px-10 py-20 md:py-24 border-y border-white/[0.06]">
+  <div class="max-w-6xl mx-auto">
+    <p class="eyebrow reveal text-[11px] text-paper-100/45 mb-14">Três compromissos, conferidos linha por linha</p>
+
+    <div class="grid md:grid-cols-3 gap-px bg-white/[0.06] rounded-sm overflow-hidden">
+      <div class="reveal bg-ink-900 p-8 md:p-10">
+        <svg class="tick-wrap w-7 h-7 mb-6" data-tick viewBox="0 0 48 48" fill="none">
+          <path d="M10 25L20 35L39 12" stroke="#c15c3f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3 class="font-display text-[22px] text-paper-100 mb-3">Ética e transparência</h3>
+        <p class="font-body text-[15px] leading-[1.7] text-paper-100/60">Cada recomendação é explicada em números claros, sem letras miúdas nem conflitos escondidos.</p>
+      </div>
+      <div class="reveal reveal-delay-1 bg-ink-900 p-8 md:p-10">
+        <svg class="tick-wrap w-7 h-7 mb-6" data-tick viewBox="0 0 48 48" fill="none">
+          <path d="M10 25L20 35L39 12" stroke="#c15c3f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3 class="font-display text-[22px] text-paper-100 mb-3">Foco no cliente</h3>
+        <p class="font-body text-[15px] leading-[1.7] text-paper-100/60">O plano parte da sua realidade e dos seus objetivos — não de um produto a ser vendido.</p>
+      </div>
+      <div class="reveal reveal-delay-2 bg-ink-900 p-8 md:p-10">
+        <svg class="tick-wrap w-7 h-7 mb-6" data-tick viewBox="0 0 48 48" fill="none">
+          <path d="M10 25L20 35L39 12" stroke="#c15c3f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3 class="font-display text-[22px] text-paper-100 mb-3">Excelência profissional</h3>
+        <p class="font-body text-[15px] leading-[1.7] text-paper-100/60">Análise técnica e acompanhamento constante, com o mesmo padrão de rigor de uma auditoria.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ESPECIALIDADES — ledger table ============ -->
+<section id="especialidades" class="relative bg-ink-800 px-6 md:px-10 py-24 md:py-32">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+      <div>
+        <p class="eyebrow reveal text-[11px] text-verified-light mb-4">Especialidades</p>
+        <h2 class="reveal font-display text-[36px] md:text-[46px] font-light tracking-[-0.01em] text-paper-100 max-w-lg">Onde concentramos a análise.</h2>
+      </div>
+      <p class="reveal font-body text-[15px] leading-[1.7] text-paper-100/55 max-w-sm">Três frentes, tratadas com a mesma profundidade — sem dispersar atenção em produtos que não fazem sentido para o seu perfil.</p>
+    </div>
+
+    <div class="reveal border-t border-white/[0.1]">
+      <div class="ledger-row grid grid-cols-[auto_1fr] md:grid-cols-[80px_1fr_1fr] gap-x-6 gap-y-2 items-center py-7 md:py-9 border-b border-white/[0.1] px-2">
+        <span class="font-mono num text-verified-light text-[13px]">01</span>
+        <h3 class="font-display text-[24px] md:text-[28px] text-paper-100">Renda Fixa</h3>
+        <p class="font-body text-[14px] leading-[1.7] text-paper-100/55 col-span-2 md:col-span-1 mt-1 md:mt-0">Previsibilidade e proteção do capital como base da carteira, com seleção criteriosa de emissores e prazos.</p>
+      </div>
+      <div class="ledger-row grid grid-cols-[auto_1fr] md:grid-cols-[80px_1fr_1fr] gap-x-6 gap-y-2 items-center py-7 md:py-9 border-b border-white/[0.1] px-2">
+        <span class="font-mono num text-verified-light text-[13px]">02</span>
+        <h3 class="font-display text-[24px] md:text-[28px] text-paper-100">Renda Variável</h3>
+        <p class="font-body text-[14px] leading-[1.7] text-paper-100/55 col-span-2 md:col-span-1 mt-1 md:mt-0">Exposição a crescimento de longo prazo, dimensionada ao apetite de risco real de cada família.</p>
+      </div>
+      <div class="ledger-row grid grid-cols-[auto_1fr] md:grid-cols-[80px_1fr_1fr] gap-x-6 gap-y-2 items-center py-7 md:py-9 px-2">
+        <span class="font-mono num text-verified-light text-[13px]">03</span>
+        <h3 class="font-display text-[24px] md:text-[28px] text-paper-100">Previdência</h3>
+        <p class="font-body text-[14px] leading-[1.7] text-paper-100/55 col-span-2 md:col-span-1 mt-1 md:mt-0">Planejamento de sucessão e aposentadoria com estrutura tributária pensada para décadas, não para meses.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DIFERENCIAL ============ -->
+<section id="diferencial" class="relative bg-ink-900 px-6 md:px-10 py-24 md:py-32 border-y border-white/[0.06] overflow-hidden">
+  <div class="max-w-6xl mx-auto grid md:grid-cols-[1fr_auto] gap-16 items-center">
+    <div>
+      <p class="eyebrow reveal text-[11px] text-verified-light mb-4">Diferencial</p>
+      <h2 class="reveal font-display text-[32px] md:text-[44px] font-light leading-[1.12] tracking-[-0.01em] text-paper-100 max-w-xl">
+        Antes de cuidar do seu patrimônio, <span class="italic">cuidei da conta dos outros.</span>
+      </h2>
+      <p class="reveal reveal-delay-1 font-body text-[16px] leading-[1.75] text-paper-100/60 max-w-lg mt-8">
+        Minha trajetória passa por assessoria de investimentos, auditoria e serviços financeiros. Essa vivência multidisciplinar é o que permite oferecer um atendimento estratégico e personalizado — porque auditar é, antes de tudo, aprender a fazer a pergunta certa antes da resposta óbvia.
+      </p>
+      <div class="reveal reveal-delay-2 mt-9 rule text-paper-100/40 max-w-[220px]"></div>
+      <p class="reveal reveal-delay-2 font-mono text-[12px] tracking-[0.08em] text-paper-100/45 mt-5">VINICIUS OLIVEIRA GRINGS — BANKER</p>
+    </div>
+
+    <div class="reveal reveal-delay-1 justify-self-center shrink-0" aria-hidden="true">
+      <svg width="180" height="180" viewBox="0 0 200 200" class="seal-rotate">
+        <defs>
+          <path id="sealArc" d="M 100,100 m -78,0 a 78,78 0 1,1 156,0 a 78,78 0 1,1 -156,0" />
+        </defs>
+        <circle cx="100" cy="100" r="94" fill="none" stroke="#c15c3f" stroke-width="1" opacity="0.35"/>
+        <circle cx="100" cy="100" r="78" fill="none" stroke="#c15c3f" stroke-width="1.5" stroke-dasharray="2 5" opacity="0.6"/>
+        <text font-family="'IBM Plex Mono', monospace" font-size="10.5" letter-spacing="3.5" fill="#c15c3f" opacity="0.85">
+          <textPath href="#sealArc" startOffset="0%">VG WEALTH · CONFERIDO · VG WEALTH · CONFERIDO ·</textPath>
+        </text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MISSÃO / VISÃO — paper section ============ -->
+<section id="missao" class="relative bg-paper-100 px-6 md:px-10 py-24 md:py-32">
+  <div class="max-w-4xl mx-auto text-center">
+    <p class="eyebrow reveal text-[11px] text-verified mb-14">Missão &amp; Visão</p>
+
+    <blockquote class="reveal font-display text-[28px] md:text-[38px] font-light leading-[1.35] tracking-[-0.01em] text-ink-800">
+      "Ajudar pessoas a construir, proteger e rentabilizar seu patrimônio por meio de estratégias financeiras inteligentes."
+    </blockquote>
+
+    <div class="reveal reveal-delay-1 rule text-ink-800/30 max-w-[80px] mx-auto my-12"></div>
+
+    <p class="reveal reveal-delay-2 font-body text-[16px] md:text-[17px] leading-[1.8] text-ink-800/65 max-w-2xl mx-auto">
+      Nossa visão é ser referência em soluções patrimoniais, reconhecida pela confiança, excelência e resultados — para quem está construindo, hoje, um patrimônio entre <span class="font-mono text-ink-800/85">R$ 100 mil</span> e <span class="font-mono text-ink-800/85">R$ 500 mil</span> e quer vê-lo crescer com planejamento de longo prazo.
+    </p>
+  </div>
+</section>
+
+<!-- ============ CONTATO ============ -->
+<section id="contato" class="relative grain-bg px-6 md:px-10 py-24 md:py-32">
+  <div class="max-w-5xl mx-auto">
+    <div class="reveal card-floating card-elevated rounded-sm p-10 md:p-16 grid md:grid-cols-[auto_1fr] gap-10 md:gap-16 items-center">
+
+      <div class="w-24 h-24 md:w-28 md:h-28 shrink-0 rounded-full border-2 border-verified-light/70 flex items-center justify-center relative mx-auto">
+        <div class="absolute inset-1.5 rounded-full border border-verified-light/30"></div>
+        <span class="font-display italic text-[30px] text-paper-100">VG</span>
+      </div>
+
+      <div>
+        <p class="eyebrow text-[11px] text-verified-light mb-3">Fale diretamente com o banker</p>
+        <h2 class="font-display text-[30px] md:text-[38px] font-light text-paper-100 mb-2">Vinicius Oliveira Grings</h2>
+        <p class="font-body text-[15px] leading-[1.7] text-paper-100/60 max-w-md mb-8">
+          Uma conversa inicial, sem compromisso, para conferir onde seu patrimônio está — e onde ele poderia estar.
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-4">
+          <a href="https://wa.me/5551996711287" target="_blank" rel="noopener" class="btn-primary inline-flex items-center justify-center gap-2 bg-verified hover:bg-verified-dim text-paper-100 font-medium text-[15px] px-7 py-3.5 rounded-sm">
+            WhatsApp — (51) 99671-1287
+          </a>
+          <a href="mailto:vg871287@gmail.com" class="inline-flex items-center justify-center border border-paper-100/25 hover:border-paper-100/50 text-paper-100 text-[15px] px-7 py-3.5 rounded-sm">
+            vg871287@gmail.com
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="relative bg-ink-900 px-6 md:px-10 pt-16 pb-10 border-t border-white/[0.06]">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-10">
+      <div class="text-paper-100/80">
+        <svg width="118" height="36" viewBox="0 0 500 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(20, 15)">
+            <path d="M 20 25 L 50 95 L 80 25" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 50 95 L 75 37 L 95 37 L 95 75 C 95 90, 80 105, 50 105 C 25 105, 10 90, 10 70" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
+            <circle cx="50" cy="62" r="5" fill="currentColor" />
+          </g>
+          <g transform="translate(155, 0)">
+            <text x="0" y="75" font-family="Georgia, 'Times New Roman', Times, serif" font-size="52" font-weight="bold" fill="currentColor" letter-spacing="2">VG</text>
+            <text x="3" y="112" font-family="'IBM Plex Sans', sans-serif" font-size="19" font-weight="300" fill="currentColor" letter-spacing="9.5">WEALTH</text>
+            <line x1="3" y1="88" x2="155" y2="88" stroke="currentColor" stroke-width="1.5" opacity="0.6" />
+          </g>
+        </svg>
+      </div>
+      <p class="font-body text-[14px] text-paper-100/45 max-w-sm">Patrimônio conferido, protegido e rentabilizado — para quem pensa em décadas, não em meses.</p>
+    </div>
+    <div class="rule text-paper-100/20 mb-8"></div>
+    <div class="flex flex-col-reverse md:flex-row items-start md:items-center justify-between gap-4 font-mono text-[12px] text-paper-100/40 tracking-wide">
+      <span>© 2026 VG Wealth. Todos os direitos reservados.</span>
+      <span>vg871287@gmail.com · (51) 99671-1287</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const menuBtn = document.getElementById('menuBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  menuBtn.addEventListener('click', () => {
+    const isOpen = mobileMenu.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', isOpen);
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    mobileMenu.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  }));
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2, rootMargin: '0px 0px -60px 0px' });
+
+  document.querySelectorAll('.reveal, .tick-wrap').forEach(el => io.observe(el));
+</script>
+
+<script>
+  // Ember-toned beams rising through the hero. Runs unconditionally —
+  // deliberately not gated behind prefers-reduced-motion like the rest of the page.
+  (function () {
+    const heroSection = document.getElementById('top');
+    const canvas = document.getElementById('beamsCanvas');
+    if (!heroSection || !canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    const BEAM_COUNT = 21;
+    const HUE_MIN = 12;
+    const HUE_SPAN = 26;
+
+    let beams = [];
+    let logicalWidth = 0;
+    let logicalHeight = 0;
+
+    function createBeam(width, height) {
+      return {
+        x: Math.random() * width * 1.5 - width * 0.25,
+        y: Math.random() * height * 1.5 - height * 0.25,
+        width: 30 + Math.random() * 60,
+        length: height * 2.5,
+        angle: -35 + Math.random() * 10,
+        speed: 0.6 + Math.random() * 1.2,
+        opacity: 0.12 + Math.random() * 0.16,
+        hue: HUE_MIN + Math.random() * HUE_SPAN,
+        pulse: Math.random() * Math.PI * 2,
+        pulseSpeed: 0.02 + Math.random() * 0.03,
+      };
+    }
+
+    function resetBeam(beam, index, total) {
+      const column = index % 3;
+      const spacing = logicalWidth / 3;
+      beam.y = logicalHeight + 100;
+      beam.x = column * spacing + spacing / 2 + (Math.random() - 0.5) * spacing * 0.5;
+      beam.width = 100 + Math.random() * 100;
+      beam.speed = 0.5 + Math.random() * 0.4;
+      beam.hue = HUE_MIN + (index * HUE_SPAN) / total;
+      beam.opacity = 0.2 + Math.random() * 0.1;
+      return beam;
+    }
+
+    function drawBeam(beam) {
+      ctx.save();
+      ctx.translate(beam.x, beam.y);
+      ctx.rotate((beam.angle * Math.PI) / 180);
+
+      const pulsingOpacity = beam.opacity * (0.8 + Math.sin(beam.pulse) * 0.2) * 0.85;
+      const gradient = ctx.createLinearGradient(0, 0, 0, beam.length);
+      gradient.addColorStop(0, `hsla(${beam.hue}, 80%, 60%, 0)`);
+      gradient.addColorStop(0.1, `hsla(${beam.hue}, 80%, 60%, ${pulsingOpacity * 0.5})`);
+      gradient.addColorStop(0.4, `hsla(${beam.hue}, 80%, 60%, ${pulsingOpacity})`);
+      gradient.addColorStop(0.6, `hsla(${beam.hue}, 80%, 60%, ${pulsingOpacity})`);
+      gradient.addColorStop(0.9, `hsla(${beam.hue}, 80%, 60%, ${pulsingOpacity * 0.5})`);
+      gradient.addColorStop(1, `hsla(${beam.hue}, 80%, 60%, 0)`);
+
+      ctx.fillStyle = gradient;
+      ctx.fillRect(-beam.width / 2, 0, beam.width, beam.length);
+      ctx.restore();
+    }
+
+    function updateCanvasSize() {
+      const rect = heroSection.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      logicalWidth = rect.width;
+      logicalHeight = rect.height;
+      canvas.width = logicalWidth * dpr;
+      canvas.height = logicalHeight * dpr;
+      canvas.style.width = logicalWidth + 'px';
+      canvas.style.height = logicalHeight + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      beams = Array.from({ length: BEAM_COUNT }, () => createBeam(logicalWidth, logicalHeight));
+    }
+
+    window.addEventListener('resize', updateCanvasSize);
+    updateCanvasSize();
+
+    function animate() {
+      ctx.clearRect(0, 0, logicalWidth, logicalHeight);
+      ctx.filter = 'blur(35px)';
+      const total = beams.length;
+      beams.forEach((beam, i) => {
+        beam.y -= beam.speed;
+        beam.pulse += beam.pulseSpeed;
+        if (beam.y + beam.length < -100) resetBeam(beam, i, total);
+        drawBeam(beam);
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+  })();
+</script>
+
+</body>
+</html>
